@@ -1,0 +1,11 @@
+import { mkdirSync, cpSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { Script } from 'node:vm';
+mkdirSync('dist/assets',{recursive:true});
+for(const f of ['index.html','app.js','styles.css','robots.txt'])cpSync(f,'dist/'+f);
+cpSync('assets','dist/assets',{recursive:true});
+const files=readdirSync('pdf-parts').sort();if(files.length!==9)throw Error('PDF part missing');
+const pdf=Buffer.from(files.map(f=>readFileSync('pdf-parts/'+f,'utf8')).join(''),'base64');
+if(createHash('sha256').update(pdf).digest('hex')!=='b8d436df2eda85d40d71ba82f08bf9b51941b20fe7fd22b62028f87fc91fc233')throw Error('PDF integrity check failed');
+writeFileSync('dist/assets/structural-loads-r01.pdf',pdf);
+new Script(readFileSync('dist/app.js','utf8'));if(readdirSync('dist/assets').length!==12)throw Error('Missing assets');console.log('STEEL ATLAS: JS syntax valid; 12 assets ready; original PDF integrity verified.');

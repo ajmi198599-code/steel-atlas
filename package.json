@@ -1,0 +1,8 @@
+{
+  "name": "steel-atlas",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
